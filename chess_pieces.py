@@ -176,7 +176,16 @@ class piece:
         self.color = color
         self.x = x
         self.y = y
-        self.axis = f"{self.x} {self.y}"
+        self.axis = (self.x, self.y)
+
+    def move(self, new_x, new_y):
+        global turn
+        self.x = new_x
+        self.y = new_y
+        if turn == "white":
+            turn = "black"
+        elif turn == "black":
+            turn = "white"
 
     def list_possible_moves(self):
         print("This is a requirws method")
@@ -202,19 +211,22 @@ class piece:
     def update_attack_spaces(self):
         global white_attack_spaces, black_attack_spaces
         if self.color == "white":
+            list_method = self.list_possible_moves()
             try:
-                white_attack_spaces.remove(self.list_possible_moves())
+                print(list_method)
+                white_attack_spaces.remove(list_method)
             except ValueError:
                 print(f"failed to remove attack spaces from white_attack_spaces for the piece on {self.axis}")
             self.axis = (self.x, self.y)
-            white_attack_spaces.append(self.list_possible_moves())
+            white_attack_spaces.append(list_method)
         elif self.color == "black":
+            list_method = self.list_possible_moves()
             try:
-                black_attack_spaces.remove(self.list_possible_moves())
+                black_attack_spaces.remove(list_method)
             except ValueError:
                 print(f"failed to remove attack spaces from black_attack_spaces for the piece on {self.axis}")
             self.axis = (self.x, self.y)
-            black_attack_spaces.append(self.list_possible_moves())
+            black_attack_spaces.append(list_method)
     
     def full_refresh(self):
         global white_pieces, black_pieces
@@ -435,74 +447,35 @@ def refresh_board():
     set_all_pieces()
     
 def w_king_move(new_x,new_y):
-    global w_king_x, w_king_y, turn
-    w_king_x = new_x
-    w_king_y = new_y
+    w_king.move(new_x, new_y)
     set_all_to_move_piece()
     set_all_pieces()
-    if turn == "white":
-        turn = "black"
-    else:
-        turn = "white"
 
 def b_king_move(new_x,new_y):
-    global b_king_x, b_king_y, turn
-    b_king_x = new_x
-    b_king_y = new_y
+    b_king.move(new_x, new_y)
     set_all_to_move_piece()
     set_all_pieces()
-    if turn == "white":
-        turn = "black"
-    else:
-        turn = "white"
 
 def wk1_move(new_x, new_y):
-    global wk1_x, wk1_y, wk1_axis, turn
-    wk1_x = new_x
-    wk1_y = new_y
-    wk1_axis = (wk1_x, wk1_y)
+    wk1.move(new_x, new_y)
+    wk1.full_refresh()
     set_all_to_move_piece()
     set_all_pieces()
-    if turn == "white":
-        turn = "black"
-    else:
-        turn = "white"
 
 def wk2_move(new_x, new_y):
-    global wk2_x, wk2_y, wk2_axis, turn
-    wk2_x = new_x
-    wk2_y = new_y
-    wk2_axis = (wk2_x, wk2_y)
+    wk2.move(new_x, new_y)
     set_all_to_move_piece()
     set_all_pieces()
-    if turn == "white":
-        turn = "black"
-    else:
-        turn = "white"
 
 def bk1_move(new_x, new_y):
-    global bk1_x, bk1_y, bk1_axis, turn
-    bk1_x = new_x
-    bk1_y = new_y
-    bk1_axis = (bk1_x, bk1_y)
+    bk1.move(new_x, new_y)
     set_all_to_move_piece()
     set_all_pieces()
-    if turn == "white":
-        turn = "black"
-    else:
-        turn = "white"
 
 def bk2_move(new_x, new_y):
-    global bk2_x, bk2_y, bk2_axis, turn
-    bk2_x = new_x
-    bk2_y = new_y
-    bk2_axis = (bk2_x, bk2_y)
+    bk2.move(new_x, new_y)
     set_all_to_move_piece()
     set_all_pieces()
-    if turn == "white":
-        turn = "black"
-    else:
-        turn = "white"
 
 def move_king(x,y):
     if turn == "white":
