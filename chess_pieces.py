@@ -145,6 +145,9 @@ bp8_x = 7
 bp8_y = 6
 bp8_axis = (bp8_x, bp8_y)
 
+white_pieces = [w_king_axis, wq_axis, wk1_axis, wk2_axis, wb1_axis, wb2_axis, wr1_axis, wr2_axis, wp1_axis, wp2_axis, wp3_axis, wp4_axis, wp5_axis, wp6_axis, wp7_axis, wp8_axis]
+black_pieces = [b_king_axis, bq_axis, bk1_axis, bk2_axis, bb1_axis, bb2_axis, br1_axis, br2_axis, bp1_axis, bp2_axis, bp3_axis, bp4_axis, bp5_axis, bp6_axis, bp7_axis, bp8_axis]
+
 board_color = {}
 c = 0
 for x in range(8):
@@ -172,20 +175,26 @@ def set_piece(x,y,image_icon):
     board[f"{x}{y}"].config(image=image_icon, padding=(0,0))
 
 class piece:
-    def __init__(self,x,y,axis, color):
+    def __init__(self,x,y,axis,color):
         self.color = color
         self.x = x
         self.y = y
         self.axis = (self.x, self.y)
+        self.old_axis = self.axis
 
     def move(self, new_x, new_y):
         global turn
+        self.old_axis_string = f"{self.x} {self.y}"
+        self.old_axis = (int(self.old_axis_string[0]), int(self.old_axis_string[2]))
         self.x = new_x
         self.y = new_y
+        self.axis = (self.x, self.y)
+        print(self.axis)
         if turn == "white":
             turn = "black"
         elif turn == "black":
             turn = "white"
+        return self.x, self.y, self.axis
 
     def list_possible_moves(self):
         print("This is a requirws method")
@@ -195,41 +204,38 @@ class piece:
         global white_pieces, black_pieces
         if self.color == "white":
             try:
-                white_pieces.remove(self.axis)
+                white_pieces.remove(self.old_axis)
             except ValueError:
-                print(f"failed to remove axis {self.axis} from white_pieces")
+                print(f"failed to remove axis {self.old_axis} from white_pieces")
             self.axis = (self.x, self.y)
             white_pieces.append(self.axis)
         elif self.color == "black":
             try:
-                black_pieces.remove(self.axis)
+                black_pieces.remove(self.old_axis)
             except ValueError:
-                print(f"failed to remove axis {self.axis} from black_pieces")
+                print(f"failed to remove axis {self.old_axis} from black_pieces")
             self.axis = (self.x, self.y)
             black_pieces.append(self.axis)
 
     def update_attack_spaces(self):
         global white_attack_spaces, black_attack_spaces
         if self.color == "white":
-            list_method = self.list_possible_moves()
+            method_list = self.list_possible_moves(old=True)
             try:
-                print(list_method)
-                white_attack_spaces.remove(list_method)
+                white_attack_spaces.remove(method_list)
             except ValueError:
-                print(f"failed to remove attack spaces from white_attack_spaces for the piece on {self.axis}")
-            self.axis = (self.x, self.y)
-            white_attack_spaces.append(list_method)
+                print(f"failed to remove attack spaces from white_attack_spaces for the piece on {self.old_axis}")
+            white_attack_spaces.append(method_list)
         elif self.color == "black":
-            list_method = self.list_possible_moves()
+            method_list = self.list_possible_moves(old=True)
             try:
-                black_attack_spaces.remove(list_method)
+                black_attack_spaces.remove(method_list)
             except ValueError:
-                print(f"failed to remove attack spaces from black_attack_spaces for the piece on {self.axis}")
+                print(f"failed to remove attack spaces from black_attack_spaces for the piece on {self.old_axis}")
             self.axis = (self.x, self.y)
-            black_attack_spaces.append(list_method)
+            black_attack_spaces.append(method_list)
     
     def full_refresh(self):
-        global white_pieces, black_pieces
         self.update_axis()
         self.update_attack_spaces()
         if self.color == "white":
@@ -239,11 +245,10 @@ class piece:
         return possible_moves
 
 class king(piece):
-    def __init__(self,x,y,axis, color):
-        super(). __init__ (x,y,axis, color)
+    def __init__(self,x,y,axis,color):
+        super(). __init__ (x,y,axis,color)
 
     def full_refresh(self):
-        global white_pieces, black_pieces, white_attack_spaces, black_attack_spaces
         self.update_axis()
         self.update_attack_spaces()
         if self.color == "white":
@@ -252,14 +257,16 @@ class king(piece):
             possible_moves = self.list_possible_moves([black_pieces, white_attack_spaces])
         return possible_moves
 
-    def list_possible_moves(self, forbidden = []):
+    def list_possible_moves(self, forbidden = [], old=False):
         unlisted_forbidden = []
         moves = []
-        x = int(self.axis[0])
-        try:
-            y = int(self.axis[2])
-        except IndexError:
-            y = int(self.axis[1])
+        if old == False:
+            x = self.x
+            y = self.y
+        else:
+            x = int(self.old_axis[0])
+            y = int(self.old_axis[1])
+
         moves.append((int(x)+1, y)) #right
         moves.append((x-1, y)) #left
         moves.append((x-1, y+1)) #up left
@@ -288,17 +295,19 @@ class king(piece):
         return json.dumps({"x": self.x, "y": self.y, "type": "King", "color": self.color})
 
 class knight(piece):
-    def __init__(self,x,y,axis, color="white"):
-        super(). __init__ (x,y,axis, color)
+    def __init__(self,x,y,axis,color):
+        super(). __init__ (x,y,axis,color)
 
-    def list_possible_moves(self, forbidden = []):
+    def list_possible_moves(self, forbidden = [], old=False):
         unlisted_forbidden = []
         moves = []
-        x = int(self.axis[0])
-        try:
-            y = int(self.axis[2])
-        except IndexError:
-            y = int(self.axis[1])
+        if old == False:
+            x = self.x
+            y = self.y
+        else:
+            x = int(self.old_axis[0])
+            y = int(self.old_axis[1])
+
         moves.append((int(x)-1, y+2))
         moves.append((x+1, y+2))
         moves.append((x-1, y-2))
@@ -330,9 +339,6 @@ wk1 = knight(wk1_x, wk1_y, wk1_axis, "white")
 wk2 = knight(wk2_x, wk2_y, wk2_axis, "white")
 bk1 = knight(bk1_x, bk1_y, bk1_axis, "black")
 bk2 = knight(bk2_x, bk2_y, bk2_axis, "black")
-
-white_pieces = [w_king_axis, wq_axis, wk1_axis, wk2_axis, wb1_axis, wb2_axis, wr1_axis, wr2_axis, wp1_axis, wp2_axis, wp3_axis, wp4_axis, wp5_axis, wp6_axis, wp7_axis, wp8_axis]
-black_pieces = [b_king_axis, bq_axis, bk1_axis, bk2_axis, bb1_axis, bb2_axis, br1_axis, br2_axis, bp1_axis, bp2_axis, bp3_axis, bp4_axis, bp5_axis, bp6_axis, bp7_axis, bp8_axis]
 
 w_king_attack_spaces = w_king.list_possible_moves()
 b_king_attack_spaces = b_king.list_possible_moves()
@@ -448,6 +454,7 @@ def refresh_board():
     
 def w_king_move(new_x,new_y):
     w_king.move(new_x, new_y)
+    print(wk1.x)
     set_all_to_move_piece()
     set_all_pieces()
 
