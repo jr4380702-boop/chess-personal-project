@@ -381,14 +381,14 @@ def set_all_pieces():
     for i in range(8):
         for e in range(8):
             board[f"{e}{i}"].config(image="", padding=(10,50))
-    set_piece(w_king_x,w_king_y,white_king_icon)
-    set_piece(b_king_x,b_king_y,black_king_icon)
+    set_piece(w_king.x,w_king.y,white_king_icon)
+    set_piece(b_king.x,b_king.y,black_king_icon)
     set_piece(wq_x,wq_y,white_queen_icon)
     set_piece(bq_x,bq_y,black_queen_icon)
-    set_piece(wk1_x,wk1_y,white_knight_icon)
-    set_piece(wk2_x,wk2_y,white_knight_icon)
-    set_piece(bk1_x,bk1_y,black_knight_icon)
-    set_piece(bk2_x,bk2_y,black_knight_icon)
+    set_piece(wk1.x,wk1.y,white_knight_icon)
+    set_piece(wk2.x,wk2.y,white_knight_icon)
+    set_piece(bk1.x,bk1.y,black_knight_icon)
+    set_piece(bk2.x,bk2.y,black_knight_icon)
     set_piece(wb1_x,wb1_y,white_bishop_icon)
     set_piece(wb2_x,wb2_y,white_bishop_icon)
     set_piece(bb1_x,bb1_y,black_bishop_icon)
@@ -486,14 +486,14 @@ def bk2_move(new_x, new_y):
 
 def move_king(x,y):
     if turn == "white":
-        if board[f"{x}{y}"] == board[f"{w_king_x}{w_king_y}"]:
+        if board[f"{x}{y}"] == board[f"{w_king.x}{w_king.y}"]:
             for i in range(len(w_king_possible_moves)):
                 if board_color[f"{w_king_possible_moves[i][0]}{w_king_possible_moves[i][1]}"] == "white":
                     board[f"{w_king_possible_moves[i][0]}{w_king_possible_moves[i][1]}"].config(image=grey_dot, style="white.TButton", command=partial(w_king_move, w_king_possible_moves[i][0], w_king_possible_moves[i][1]), padding=(34,34))
                 if board_color[f"{w_king_possible_moves[i][0]}{w_king_possible_moves[i][1]}"] == "green":
                     board[f"{w_king_possible_moves[i][0]}{w_king_possible_moves[i][1]}"].config(image=grey_dot, style="green.TButton", command=partial(w_king_move, w_king_possible_moves[i][0], w_king_possible_moves[i][1]), padding=(34,34))
     elif turn == "black":
-        if board[f"{x}{y}"] == board[f"{b_king_x}{b_king_y}"]:
+        if board[f"{x}{y}"] == board[f"{b_king.x}{b_king.y}"]:
             for i in range(len(b_king_possible_moves)):
                 if board_color[f"{b_king_possible_moves[i][0]}{b_king_possible_moves[i][1]}"] == "white":
                     board[f"{b_king_possible_moves[i][0]}{b_king_possible_moves[i][1]}"].config(image=grey_dot, style="white.TButton", command=partial(b_king_move, b_king_possible_moves[i][0], b_king_possible_moves[i][1]), padding=(34,34))
@@ -502,17 +502,17 @@ def move_king(x,y):
 
 def move_knight(x,y):
     if turn == "white":
-        if board[f"{x}{y}"] == board[f"{wk1_x}{wk1_y}"]: 
+        if board[f"{x}{y}"] == board[f"{wk1.x}{wk1.y}"]: 
             for i in range(len(wk1_possible_moves)):
                 board[f"{wk1_possible_moves[i][0]}{wk1_possible_moves[i][1]}"].config(image=grey_dot, command=partial(wk1_move, wk1_possible_moves[i][0], wk1_possible_moves[i][1]), padding=(34, 34))
-        elif board[f"{y}{x}"] == board[f"{wk2_y}{wk2_x}"]:
+        elif board[f"{y}{x}"] == board[f"{wk2.y}{wk2.x}"]:
             for i in range(len(wk2_possible_moves)):
                 board[f"{wk2_possible_moves[i][0]}{wk2_possible_moves[i][1]}"].config(image=grey_dot, command=partial(wk2_move, wk2_possible_moves[i][0], wk2_possible_moves[i][1]), padding=(34, 34))
     elif turn == "black":
-        if board[f"{x}{y}"] == board[f"{bk1_x}{bk1_y}"]: 
+        if board[f"{x}{y}"] == board[f"{bk1.x}{bk1.y}"]: 
             for i in range(len(bk1_possible_moves)):
                 board[f"{bk1_possible_moves[i][0]}{bk1_possible_moves[i][1]}"].config(image=grey_dot, command=partial(bk1_move, bk1_possible_moves[i][0], bk1_possible_moves[i][1]), padding=(34, 34))
-        if board[f"{x}{y}"] == board[f"{bk2_x}{bk2_y}"]: 
+        if board[f"{x}{y}"] == board[f"{bk2.x}{bk2.y}"]: 
                 for i in range(len(bk2_possible_moves)):
                     board[f"{bk2_possible_moves[i][0]}{bk2_possible_moves[i][1]}"].config(image=grey_dot, command=partial(bk2_move, bk2_possible_moves[i][0], bk2_possible_moves[i][1]), padding=(34, 34))
 
