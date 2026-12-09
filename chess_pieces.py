@@ -378,15 +378,16 @@ class pawn(piece):
             x = int(self.old_axis[0])
             y = int(self.old_axis[1])
 
-        moves.append((int(y)+1, x))
         if self.moved == False:
             moves.append(y+2, x)
         elif self.color == "black":
-            if (y+1, x+1) in white_pieces:
-                moves.append((y+1, x+1))
-            elif (y+1, x-1) in white_pieces:
-                moves.append((y+1, x-1))
+            moves.append((y-1, x))
+            if (y-1, x+1) in white_pieces:
+                moves.append((y-1, x+1))
+            elif (y-1, x-1) in white_pieces:
+                moves.append((y-1, x-1))
         elif self.color == "white":
+            moves.append((y+1, x))
             if (y+1, x+1) in black_pieces:
                 moves.append((y+1, x+1))
             elif (y+1, x-1) in black_pieces:
@@ -481,94 +482,46 @@ def set_all_pieces():
     set_piece(bp7_x,bp7_y,black_pawn_icon)
     set_piece(bp8_x,bp8_y,black_pawn_icon)
 
-def w_king_refresh_moves():
-    w_king.possible_moves = w_king.full_refresh()
-    return w_king.possible_moves
-
-def b_king_refresh_moves():
-    b_king.possible_moves = b_king.full_refresh()
-    return b_king.possible_moves
-
-def wk1_refresh_moves():
-    wk1.possible_moves = wk1.full_refresh()
-    return wk1.possible_moves
-
-def wk2_refresh_moves():
-    wk2.possible_moves = wk2.full_refresh()
-    return wk2.possible_moves
-
-def bk1_refresh_moves():
-    bk1.possible_moves = bk1.full_refresh()
-    return bk1.possible_moves
-
-def bk2_refresh_moves():
-    bk2.possible_moves = bk2.full_refresh()
-    return bk2.possible_moves
-
 def refresh_moves():
-    w_king_refresh_moves()
-    b_king_refresh_moves()
-    wk1_refresh_moves()
-    wk2_refresh_moves()
-    bk1_refresh_moves()
-    bk2_refresh_moves()
+    w_king.full_refresh()
+    b_king.full_refresh()
+    wk1.full_refresh()
+    wk2.full_refresh()
+    bk1.full_refresh()
+    bk2.full_refresh()
 
 def refresh_board():
     if board.get(ttk.Button(root, image=grey_dot)):
         set_all_to_move_piece()
     refresh_moves()
     set_all_pieces()
-    
-def w_king_move(new_x,new_y):
-    w_king.move(new_x, new_y)
-
-def b_king_move(new_x,new_y):
-    b_king.move(new_x, new_y)
-
-def wk1_move(new_x, new_y):
-    wk1.move(new_x, new_y)
-
-def wk2_move(new_x, new_y):
-    wk2.move(new_x, new_y)
-
-def bk1_move(new_x, new_y):
-    bk1.move(new_x, new_y)
-
-def bk2_move(new_x, new_y):
-    bk2.move(new_x, new_y)
 
 def move_king(x,y):
     if turn == "white":
         if board[f"{x}{y}"] == board[f"{w_king.x}{w_king.y}"]:
             for i in range(len(w_king.possible_moves)):
-                if board_color[f"{w_king.possible_moves[i][0]}{w_king.possible_moves[i][1]}"] == "white":
-                    board[f"{w_king.possible_moves[i][0]}{w_king.possible_moves[i][1]}"].config(image=grey_dot, style="white.TButton", command=partial(w_king_move, w_king.possible_moves[i][0], w_king.possible_moves[i][1]), padding=(34,34))
-                if board_color[f"{w_king.possible_moves[i][0]}{w_king.possible_moves[i][1]}"] == "green":
-                    board[f"{w_king.possible_moves[i][0]}{w_king.possible_moves[i][1]}"].config(image=grey_dot, style="green.TButton", command=partial(w_king_move, w_king.possible_moves[i][0], w_king.possible_moves[i][1]), padding=(34,34))
+                board[f"{w_king.possible_moves[i][0]}{w_king.possible_moves[i][1]}"].config(image=grey_dot, command=partial(w_king.move, w_king.possible_moves[i][0], w_king.possible_moves[i][1]), padding=(34,34))
     elif turn == "black":
         if board[f"{x}{y}"] == board[f"{b_king.x}{b_king.y}"]:
             for i in range(len(b_king.possible_moves)):
-                if board_color[f"{b_king.possible_moves[i][0]}{b_king.possible_moves[i][1]}"] == "white":
-                    board[f"{b_king.possible_moves[i][0]}{b_king.possible_moves[i][1]}"].config(image=grey_dot, style="white.TButton", command=partial(b_king_move, b_king.possible_moves[i][0], b_king.possible_moves[i][1]), padding=(34,34))
-                if board_color[f"{b_king.possible_moves[i][0]}{b_king.possible_moves[i][1]}"] == "green":
-                    board[f"{b_king.possible_moves[i][0]}{b_king.possible_moves[i][1]}"].config(image=grey_dot, style="green.TButton", command=partial(b_king_move, b_king.possible_moves[i][0], b_king.possible_moves[i][1]), padding=(34,34))
+                board[f"{b_king.possible_moves[i][0]}{b_king.possible_moves[i][1]}"].config(image=grey_dot, command=partial(b_king.move, b_king.possible_moves[i][0], b_king.possible_moves[i][1]), padding=(34,34))
 
 def move_knight(x,y):
     refresh_moves()
     if turn == "white":
         if board[f"{x}{y}"] == board[f"{wk1.x}{wk1.y}"]: 
             for i in range(len(wk1.possible_moves)):
-                board[f"{wk1.possible_moves[i][0]}{wk1.possible_moves[i][1]}"].config(image=grey_dot, command=partial(wk1_move, wk1.possible_moves[i][0], wk1.possible_moves[i][1]), padding=(34, 34))
+                board[f"{wk1.possible_moves[i][0]}{wk1.possible_moves[i][1]}"].config(image=grey_dot, command=partial(wk1.move, wk1.possible_moves[i][0], wk1.possible_moves[i][1]), padding=(34, 34))
         elif board[f"{y}{x}"] == board[f"{wk2.y}{wk2.x}"]:
             for i in range(len(wk2.possible_moves)):
-                board[f"{wk2.possible_moves[i][0]}{wk2.possible_moves[i][1]}"].config(image=grey_dot, command=partial(wk2_move, wk2.possible_moves[i][0], wk2.possible_moves[i][1]), padding=(34, 34))
+                board[f"{wk2.possible_moves[i][0]}{wk2.possible_moves[i][1]}"].config(image=grey_dot, command=partial(wk2.move, wk2.possible_moves[i][0], wk2.possible_moves[i][1]), padding=(34, 34))
     elif turn == "black":
         if board[f"{x}{y}"] == board[f"{bk1.x}{bk1.y}"]: 
             for i in range(len(bk1.possible_moves)):
-                board[f"{bk1.possible_moves[i][0]}{bk1.possible_moves[i][1]}"].config(image=grey_dot, command=partial(bk1_move, bk1.possible_moves[i][0], bk1.possible_moves[i][1]), padding=(34, 34))
+                board[f"{bk1.possible_moves[i][0]}{bk1.possible_moves[i][1]}"].config(image=grey_dot, command=partial(bk1.move, bk1.possible_moves[i][0], bk1.possible_moves[i][1]), padding=(34, 34))
         if board[f"{x}{y}"] == board[f"{bk2.x}{bk2.y}"]: 
                 for i in range(len(bk2.possible_moves)):
-                    board[f"{bk2.possible_moves[i][0]}{bk2.possible_moves[i][1]}"].config(image=grey_dot, command=partial(bk2_move, bk2.possible_moves[i][0], bk2.possible_moves[i][1]), padding=(34, 34))
+                    board[f"{bk2.possible_moves[i][0]}{bk2.possible_moves[i][1]}"].config(image=grey_dot, command=partial(bk2.move, bk2.possible_moves[i][0], bk2.possible_moves[i][1]), padding=(34, 34))
 
 def move_piece(x,y):
     if boolean == True:
