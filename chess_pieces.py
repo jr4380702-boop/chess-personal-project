@@ -174,13 +174,22 @@ for i in range(8):
 def set_piece(x,y,image_icon):
     board[f"{x}{y}"].config(image=image_icon, padding=(0,0))
 
+white_attack_spaces = []
+black_attack_spaces = []
+
 class piece:
     def __init__(self,x,y,axis,color):
+        global white_attack_spaces, black_attack_spaces
         self.color = color
         self.x = x
         self.y = y
         self.axis = (self.x, self.y)
         self.old_axis = self.axis
+        self.attack_spaces = self.list_possible_moves()
+        if self.color == "white":
+            white_attack_spaces.append(self.attack_spaces)
+        elif self.color == "black":
+            black_attack_spaces.append(self.attack_spaces)
 
     def move(self, new_x, new_y):
         global turn
@@ -349,6 +358,10 @@ class knight(piece):
 class pawn(piece):
     def __init__(self,x,y,axis,color):
         self.moved = False
+        self.queen = False
+        self.rook = False
+        self.bishop = False
+        self.knight = False
         super(). __init__ (x,y,axis,color)
 
     def move(self, new_x, new_y):
@@ -367,6 +380,16 @@ class pawn(piece):
         elif turn == "black":
             turn = "white"
 
+    def promote(self, piece="Queen"):
+        if piece.lower() == "queen":
+            self.queen = True
+        elif piece.lower() == "rook":
+            self.rook = True
+        elif piece.lower() == "bishop":
+            self.bishop = True
+        elif piece.lower() == "knight":
+            self.knight = True
+
     def list_possible_moves(self, forbidden = [], old=False):
         unlisted_forbidden = []
         moves = []
@@ -379,18 +402,18 @@ class pawn(piece):
             y = int(self.old_axis[1])
 
         if self.moved == False:
-            moves.append(y+2, x)
+            moves.append((y+2, x))
         elif self.color == "black":
             moves.append((y-1, x))
-            if (y-1, x+1) in white_pieces:
+            if ((y-1, x+1)) in white_pieces:
                 moves.append((y-1, x+1))
-            elif (y-1, x-1) in white_pieces:
+            elif ((y-1, x-1)) in white_pieces:
                 moves.append((y-1, x-1))
         elif self.color == "white":
             moves.append((y+1, x))
-            if (y+1, x+1) in black_pieces:
+            if ((y+1, x+1)) in black_pieces:
                 moves.append((y+1, x+1))
-            elif (y+1, x-1) in black_pieces:
+            elif ((y+1, x-1)) in black_pieces:
                 moves.append((y+1, x-1))
         
         if forbidden != []:
@@ -414,16 +437,47 @@ wk1 = knight(wk1_x, wk1_y, wk1_axis, "white")
 wk2 = knight(wk2_x, wk2_y, wk2_axis, "white")
 bk1 = knight(bk1_x, bk1_y, bk1_axis, "black")
 bk2 = knight(bk2_x, bk2_y, bk2_axis, "black")
+wp1 = pawn(wp1_x, wp1_y, wp1_axis, "white")
+wp2 = pawn(wp2_x, wp2_y, wp2_axis, "white")
+wp3 = pawn(wp3_x, wp3_y, wp3_axis, "white")
+wp4 = pawn(wp4_x, wp4_y, wp4_axis, "white")
+wp5 = pawn(wp5_x, wp5_y, wp5_axis, "white")
+wp6 = pawn(wp6_x, wp6_y, wp6_axis, "white")
+wp7 = pawn(wp7_x, wp7_y, wp7_axis, "white")
+wp8 = pawn(wp8_x, wp8_y, wp8_axis, "white")
+bp1 = pawn(bp1_x, bp1_y, bp1_axis, "black")
+bp2 = pawn(bp2_x, bp2_y, bp2_axis, "black")
+bp3 = pawn(bp3_x, bp3_y, bp3_axis, "black")
+bp4 = pawn(bp4_x, bp4_y, bp4_axis, "black")
+bp5 = pawn(bp5_x, bp5_y, bp5_axis, "black")
+bp6 = pawn(bp6_x, bp6_y, bp6_axis, "black")
+bp7 = pawn(bp7_x, bp7_y, bp7_axis, "black")
+bp8 = pawn(bp8_x, bp8_y, bp8_axis, "black")
 
-w_king_attack_spaces = w_king.list_possible_moves()
-b_king_attack_spaces = b_king.list_possible_moves()
-wk1_attack_spaces = wk1.list_possible_moves()
-wk2_attack_spaces = wk2.list_possible_moves()
-bk1_attack_spaces = bk1.list_possible_moves()
-bk2_attack_spaces = bk2.list_possible_moves()
+white_pawns_dict = {
+    0: wp1,
+    1: wp2,
+    2: wp3,
+    3: wp4,
+    4: wp5,
+    5: wp6,
+    6: wp7,
+    7: wp8,
+}
 
-white_attack_spaces = [w_king_attack_spaces, wk1_attack_spaces, wk2_attack_spaces]
-black_attack_spaces = [b_king_attack_spaces, bk1_attack_spaces, bk2_attack_spaces]
+black_pawns_dict = {
+    0: wp1,
+    1: wp2,
+    2: wp3,
+    3: wp4,
+    4: wp5,
+    5: wp6,
+    6: wp7,
+    7: wp8,
+}
+
+white_pawns = [wp1.axis, wp2.axis, wp3.axis, wp4.axis, wp5.axis, wp6.axis, wp7.axis, wp8.axis]
+black_pawns = [bp1.axis, bp2.axis, bp3.axis, bp4.axis, bp5.axis, bp6.axis, bp7.axis, bp8.axis]
 
 def get_and_resize_image(path, width, height):
     img = Image.open(path)
@@ -491,8 +545,6 @@ def refresh_moves():
     bk2.full_refresh()
 
 def refresh_board():
-    if board.get(ttk.Button(root, image=grey_dot)):
-        set_all_to_move_piece()
     refresh_moves()
     set_all_pieces()
 
@@ -507,7 +559,6 @@ def move_king(x,y):
                 board[f"{b_king.possible_moves[i][0]}{b_king.possible_moves[i][1]}"].config(image=grey_dot, command=partial(b_king.move, b_king.possible_moves[i][0], b_king.possible_moves[i][1]), padding=(34,34))
 
 def move_knight(x,y):
-    refresh_moves()
     if turn == "white":
         if board[f"{x}{y}"] == board[f"{wk1.x}{wk1.y}"]: 
             for i in range(len(wk1.possible_moves)):
@@ -522,6 +573,21 @@ def move_knight(x,y):
         if board[f"{x}{y}"] == board[f"{bk2.x}{bk2.y}"]: 
                 for i in range(len(bk2.possible_moves)):
                     board[f"{bk2.possible_moves[i][0]}{bk2.possible_moves[i][1]}"].config(image=grey_dot, command=partial(bk2.move, bk2.possible_moves[i][0], bk2.possible_moves[i][1]), padding=(34, 34))
+
+def move_pawn(x,y):
+    if turn == "white":
+        for i in range(len(white_pawns)):
+            if board[f"{x}{y}"] == board[f"{white_pawns[i][0]}{white_pawns[i][1]}"]:
+                clicked_pawn = i
+                for e in range(len(white_pawns_dict[clicked_pawn].possible_moves)):
+                    board[f"{white_pawns[clicked_pawn][0]}{white_pawns[clicked_pawn][1]}"].config(image=grey_dot, command=partial(white_pawns_dict[clicked_pawn].move, white_pawns_dict[clicked_pawn].possible_moves[e][0], white_pawns_dict[clicked_pawn].possible_moves[e][1]), padding=(34, 34))
+                break
+    elif turn == "black":
+        for i in range(len(black_pawns)):
+            if board[f"{x}{y}"] == board[f"{black_pawns[i][0]}{black_pawns[i][1]}"]:
+                clicked_pawn = i
+                for e in range(len(black_pawns_dict[clicked_pawn].possible_moves)):
+                    board[f"{black_pawns[clicked_pawn][0]}{black_pawns[clicked_pawn][1]}"].config(image=grey_dot, command=partial(black_pawns_dict[clicked_pawn].move, black_pawns_dict[clicked_pawn].possible_moves[e][0], black_pawns_dict[clicked_pawn].possible_moves[e][1]), padding=(34, 34))
 
 def move_piece(x,y):
     if boolean == True:
