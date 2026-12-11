@@ -180,11 +180,13 @@ black_attack_spaces = []
 class piece:
     def __init__(self,x,y,axis,color):
         global white_attack_spaces, black_attack_spaces
+        self.moved = False
         self.color = color
         self.x = x
         self.y = y
         self.axis = (self.x, self.y)
         self.old_axis = self.axis
+        self.full_refresh()
         self.attack_spaces = self.list_possible_moves()
         if self.color == "white":
             white_attack_spaces.append(self.attack_spaces)
@@ -357,11 +359,6 @@ class knight(piece):
 
 class pawn(piece):
     def __init__(self,x,y,axis,color):
-        self.moved = False
-        self.queen = False
-        self.rook = False
-        self.bishop = False
-        self.knight = False
         super(). __init__ (x,y,axis,color)
 
     def move(self, new_x, new_y):
@@ -380,16 +377,6 @@ class pawn(piece):
         elif turn == "black":
             turn = "white"
 
-    def promote(self, piece="Queen"):
-        if piece.lower() == "queen":
-            self.queen = True
-        elif piece.lower() == "rook":
-            self.rook = True
-        elif piece.lower() == "bishop":
-            self.bishop = True
-        elif piece.lower() == "knight":
-            self.knight = True
-
     def list_possible_moves(self, forbidden = [], old=False):
         unlisted_forbidden = []
         moves = []
@@ -401,20 +388,22 @@ class pawn(piece):
             x = int(self.old_axis[0])
             y = int(self.old_axis[1])
 
-        if self.moved == False:
-            moves.append((y+2, x))
-        elif self.color == "black":
-            moves.append((y-1, x))
-            if ((y-1, x+1)) in white_pieces:
-                moves.append((y-1, x+1))
-            elif ((y-1, x-1)) in white_pieces:
-                moves.append((y-1, x-1))
+        if self.color == "black":
+            moves.append((x, y-1))
+            if self.moved == False:
+                moves.append((x, y-2))
+            if ((x+1, y-1)) in white_pieces:
+                moves.append((x+1, y-1))
+            if ((x-1, y-1)) in white_pieces:
+                moves.append((x-1, y-1))
         elif self.color == "white":
-            moves.append((y+1, x))
-            if ((y+1, x+1)) in black_pieces:
-                moves.append((y+1, x+1))
-            elif ((y+1, x-1)) in black_pieces:
-                moves.append((y+1, x-1))
+            moves.append((x, y+1))
+            if self.moved == False:
+                moves.append((x, y+2))
+            if ((x+1, y+1)) in black_pieces:
+                moves.append((x+1, y+1))
+            if ((x-1, y+1)) in black_pieces:
+                moves.append((x-1, y+1))
         
         if forbidden != []:
             for i in range(len(forbidden)):
@@ -466,15 +455,18 @@ white_pawns_dict = {
 }
 
 black_pawns_dict = {
-    0: wp1,
-    1: wp2,
-    2: wp3,
-    3: wp4,
-    4: wp5,
-    5: wp6,
-    6: wp7,
-    7: wp8,
+    0: bp1,
+    1: bp2,
+    2: bp3,
+    3: bp4,
+    4: bp5,
+    5: bp6,
+    6: bp7,
+    7: bp8,
 }
+
+white_pieces = [w_king.axis, wq_axis, wk1.axis, wk2.axis, wb1_axis, wb2_axis, wr1_axis, wr2_axis, wp1.axis, wp2.axis, wp3.axis, wp4.axis, wp5.axis, wp6.axis, wp7.axis, wp8.axis]
+black_pieces = [b_king.axis, bq_axis, bk1.axis, bk2.axis, bb1_axis, bb2_axis, br1_axis, br2_axis, bp1.axis, bp2.axis, bp3.axis, bp4.axis, bp5.axis, bp6.axis, bp7.axis, bp8.axis]
 
 white_pawns = [wp1.axis, wp2.axis, wp3.axis, wp4.axis, wp5.axis, wp6.axis, wp7.axis, wp8.axis]
 black_pawns = [bp1.axis, bp2.axis, bp3.axis, bp4.axis, bp5.axis, bp6.axis, bp7.axis, bp8.axis]
@@ -519,22 +511,22 @@ def set_all_pieces():
     set_piece(wr2_x,wr2_y,white_rook_icon)
     set_piece(br1_x,br1_y,black_rook_icon)
     set_piece(br2_x,br2_y,black_rook_icon)
-    set_piece(wp1_x,wp1_y,white_pawn_icon)
-    set_piece(wp2_x,wp2_y,white_pawn_icon)
-    set_piece(wp3_x,wp3_y,white_pawn_icon)
-    set_piece(wp4_x,wp4_y,white_pawn_icon)
-    set_piece(wp5_x,wp5_y,white_pawn_icon)
-    set_piece(wp6_x,wp6_y,white_pawn_icon)
-    set_piece(wp7_x,wp7_y,white_pawn_icon)
-    set_piece(wp8_x,wp8_y,white_pawn_icon)
-    set_piece(bp1_x,bp1_y,black_pawn_icon)
-    set_piece(bp2_x,bp2_y,black_pawn_icon)
-    set_piece(bp3_x,bp3_y,black_pawn_icon)
-    set_piece(bp4_x,bp4_y,black_pawn_icon)
-    set_piece(bp5_x,bp5_y,black_pawn_icon)
-    set_piece(bp6_x,bp6_y,black_pawn_icon)
-    set_piece(bp7_x,bp7_y,black_pawn_icon)
-    set_piece(bp8_x,bp8_y,black_pawn_icon)
+    set_piece(wp1.x,wp1.y,white_pawn_icon)
+    set_piece(wp2.x,wp2.y,white_pawn_icon)
+    set_piece(wp3.x,wp3.y,white_pawn_icon)
+    set_piece(wp4.x,wp4.y,white_pawn_icon)
+    set_piece(wp5.x,wp5.y,white_pawn_icon)
+    set_piece(wp6.x,wp6.y,white_pawn_icon)
+    set_piece(wp7.x,wp7.y,white_pawn_icon)
+    set_piece(wp8.x,wp8.y,white_pawn_icon)
+    set_piece(bp1.x,bp1.y,black_pawn_icon)
+    set_piece(bp2.x,bp2.y,black_pawn_icon)
+    set_piece(bp3.x,bp3.y,black_pawn_icon)
+    set_piece(bp4.x,bp4.y,black_pawn_icon)
+    set_piece(bp5.x,bp5.y,black_pawn_icon)
+    set_piece(bp6.x,bp6.y,black_pawn_icon)
+    set_piece(bp7.x,bp7.y,black_pawn_icon)
+    set_piece(bp8.x,bp8.y,black_pawn_icon)
 
 def refresh_moves():
     w_king.full_refresh()
@@ -543,6 +535,22 @@ def refresh_moves():
     wk2.full_refresh()
     bk1.full_refresh()
     bk2.full_refresh()
+    wp1.full_refresh()
+    wp2.full_refresh()
+    wp3.full_refresh()
+    wp4.full_refresh()
+    wp5.full_refresh()
+    wp6.full_refresh()
+    wp7.full_refresh()
+    wp8.full_refresh()
+    bp1.full_refresh()
+    bp2.full_refresh()
+    bp3.full_refresh()
+    bp4.full_refresh()
+    bp5.full_refresh()
+    bp6.full_refresh()
+    bp7.full_refresh()
+    bp8.full_refresh()
 
 def refresh_board():
     refresh_moves()
@@ -577,23 +585,25 @@ def move_knight(x,y):
 def move_pawn(x,y):
     if turn == "white":
         for i in range(len(white_pawns)):
-            if board[f"{x}{y}"] == board[f"{white_pawns[i][0]}{white_pawns[i][1]}"]:
+            if board[f"{x}{y}"] == board[f"{white_pawns_dict[i].x}{white_pawns_dict[i].y}"]:
                 clicked_pawn = i
+                print(white_pawns_dict[clicked_pawn].possible_moves)
                 for e in range(len(white_pawns_dict[clicked_pawn].possible_moves)):
-                    board[f"{white_pawns[clicked_pawn][0]}{white_pawns[clicked_pawn][1]}"].config(image=grey_dot, command=partial(white_pawns_dict[clicked_pawn].move, white_pawns_dict[clicked_pawn].possible_moves[e][0], white_pawns_dict[clicked_pawn].possible_moves[e][1]), padding=(34, 34))
+                    board[f"{white_pawns_dict[clicked_pawn].possible_moves[e][0]}{white_pawns_dict[clicked_pawn].possible_moves[e][1]}"].config(image=grey_dot, command=partial(white_pawns_dict[clicked_pawn].move, white_pawns_dict[clicked_pawn].possible_moves[e][0], white_pawns_dict[clicked_pawn].possible_moves[e][1]), padding=(34, 34))
                 break
     elif turn == "black":
         for i in range(len(black_pawns)):
-            if board[f"{x}{y}"] == board[f"{black_pawns[i][0]}{black_pawns[i][1]}"]:
+            if board[f"{x}{y}"] == board[f"{black_pawns_dict[i].x}{black_pawns_dict[i].y}"]:
                 clicked_pawn = i
                 for e in range(len(black_pawns_dict[clicked_pawn].possible_moves)):
-                    board[f"{black_pawns[clicked_pawn][0]}{black_pawns[clicked_pawn][1]}"].config(image=grey_dot, command=partial(black_pawns_dict[clicked_pawn].move, black_pawns_dict[clicked_pawn].possible_moves[e][0], black_pawns_dict[clicked_pawn].possible_moves[e][1]), padding=(34, 34))
+                    board[f"{black_pawns_dict[clicked_pawn].possible_moves[e][0]}{black_pawns_dict[clicked_pawn].possible_moves[e][1]}"].config(image=grey_dot, command=partial(black_pawns_dict[clicked_pawn].move, black_pawns_dict[clicked_pawn].possible_moves[e][0], black_pawns_dict[clicked_pawn].possible_moves[e][1]), padding=(34, 34))
 
 def move_piece(x,y):
     if boolean == True:
         refresh_board()
         move_king(x,y)
         move_knight(x,y)
+        move_pawn(x,y)
 
 def set_all_to_move_piece():
     for i in range(8):
